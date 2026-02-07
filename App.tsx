@@ -1,16 +1,15 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TextInput, Button, ScrollView, SafeAreaView, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, TextInput, Button, ScrollView, SafeAreaView, TouchableOpacity, Alert } from 'react-native';
 import { useStore } from './app/store/useStore';
 import { audioService } from './app/services/audioService';
 import { elevenLabsService } from './app/services/elevenLabsService';
 import { geminiService } from './app/services/geminiService';
 import { FakeCallScreen } from './app/components/FakeCallScreen';
+import { ELEVEN_LABS_API_KEY, GEMINI_API_KEY } from '@env';
 
 export default function App() {
   const { isRecording, transcript, isFakeCallActive, setSafeword, safeword } = useStore();
-  const [elevenLabsKey, setElevenLabsKey] = useState(process.env.EXPO_PUBLIC_ELEVENLABS_API_KEY || '');
-  const [geminiKey, setGeminiKey] = useState(process.env.EXPO_PUBLIC_GEMINI_API_KEY || '');
   const [showSettings, setShowSettings] = useState(true);
 
   const toggleRecording = async () => {
@@ -18,15 +17,15 @@ export default function App() {
       await audioService.stopRecording();
       elevenLabsService.disconnect();
     } else {
-      if (!elevenLabsKey || !geminiKey) {
-        alert('Please enter API Keys first');
+      if (!ELEVEN_LABS_API_KEY || !GEMINI_API_KEY) {
+        Alert.alert('Missing API Keys', 'Please check your .env file.', [{ text: 'OK' }]);
         return;
       }
 
       // Initialize services
-      elevenLabsService.setApiKey(elevenLabsKey);
+      elevenLabsService.setApiKey(ELEVEN_LABS_API_KEY);
       elevenLabsService.connect();
-      geminiService.initialize(geminiKey);
+      geminiService.initialize(GEMINI_API_KEY);
 
       await audioService.startRecording();
     }
@@ -49,26 +48,6 @@ export default function App() {
 
         {showSettings ? (
           <View style={styles.settingsContainer}>
-            <Text style={styles.label}>ElevenLabs API Key</Text>
-            <TextInput
-              style={styles.input}
-              value={elevenLabsKey}
-              onChangeText={setElevenLabsKey}
-              placeholder="Enter Key"
-              placeholderTextColor="#666"
-              secureTextEntry
-            />
-
-            <Text style={styles.label}>Gemini API Key</Text>
-            <TextInput
-              style={styles.input}
-              value={geminiKey}
-              onChangeText={setGeminiKey}
-              placeholder="Enter Key"
-              placeholderTextColor="#666"
-              secureTextEntry
-            />
-
             <Text style={styles.label}>Safeword</Text>
             <TextInput
               style={styles.input}
