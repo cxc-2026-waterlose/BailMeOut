@@ -16,6 +16,9 @@ export default function App() {
   const setSafeword = useStore((state) => state.setSafeword);
   const setPartialTranscript = useStore((state) => state.setPartialTranscript);
   const safeword = useStore((state) => state.safeword);
+  const clearTranscript = useStore((state) => state.clearTranscript);
+  const triggerContext = useStore((state) => state.triggerContext);
+  const setTriggerContext = useStore((state) => state.setTriggerContext);
   const [showSettings, setShowSettings] = useState(true);
 
   const toggleRecording = async () => {
@@ -66,8 +69,8 @@ export default function App() {
             <Text style={styles.label}>Trigger Context</Text>
             <TextInput
               style={[styles.input, { height: 80, textAlignVertical: 'top' }]}
-              value={useStore((state) => state.triggerContext)}
-              onChangeText={useStore((state) => state.setTriggerContext)}
+              value={triggerContext}
+              onChangeText={setTriggerContext}
               placeholder="e.g. uncomfortable situation, harassment"
               placeholderTextColor="#666"
               multiline
@@ -78,9 +81,11 @@ export default function App() {
             </TouchableOpacity>
           </View>
         ) : (
-          <TouchableOpacity onPress={() => setShowSettings(true)}>
-            <Text style={styles.linkText}>Show Settings</Text>
-          </TouchableOpacity>
+          <View style={styles.hiddenSettingsContainer}>
+            <TouchableOpacity onPress={() => setShowSettings(true)}>
+              <Text style={styles.linkText}>Show Settings</Text>
+            </TouchableOpacity>
+          </View>
         )}
 
         <TouchableOpacity
@@ -92,7 +97,7 @@ export default function App() {
 
         <TouchableOpacity
           style={styles.clearButton}
-          onPress={() => setPartialTranscript('')}
+          onPress={() => { setPartialTranscript(''); clearTranscript(); }}
         >
           <Text style={styles.clearButtonText}>Clear Transcript</Text>
         </TouchableOpacity>
@@ -153,20 +158,28 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginBottom: 20,
   },
+  hiddenSettingsContainer: {
+    backgroundColor: '#1e1e1e',
+    padding: 5,
+    borderRadius: 10,
+    marginBottom: 20,
+  },
   label: {
     color: '#aaa',
     marginBottom: 5,
-    marginTop: 10,
+    marginTop: 5,
   },
   input: {
     backgroundColor: '#333',
     color: 'white',
     padding: 10,
     borderRadius: 5,
+    marginBottom: 10,
   },
   linkText: {
-    color: '#0a84ff',
-    marginTop: 15,
+    color: '#aaa',
+    marginTop: 5,
+    marginBottom: 5,
     textAlign: 'center',
   },
   mainButton: {

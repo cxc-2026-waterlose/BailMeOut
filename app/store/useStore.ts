@@ -10,6 +10,7 @@ interface AppState {
     triggerContext: string;
     setIsRecording: (isRecording: boolean) => void;
     addTranscript: (text: string) => void;
+    clearTranscript: () => void;
     setPartialTranscript: (text: string) => void;
     setSafetyStatus: (isSafe: boolean) => void;
     setSafeword: (word: string) => void;
@@ -27,6 +28,7 @@ export const useStore = create<AppState>((set) => ({
     triggerContext: 'verbal assault, threats, harassment, or dangerous situations',
     setIsRecording: (isRecording) => set({ isRecording }),
     addTranscript: (text) => set((state) => ({ transcript: [...state.transcript, text] })),
+    clearTranscript: () => set({ transcript: [] }),
     setPartialTranscript: (text) => set({ partialTranscript: text }),
     setSafetyStatus: (isSafe) => set({ isSafe }),
     setSafeword: (word) => set({ safeword: word }),

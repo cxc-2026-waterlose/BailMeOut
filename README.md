@@ -55,7 +55,6 @@ You need API keys for the following services:
      ELEVEN_LABS_API_KEY=your_key
      GEMINI_API_KEY=your_key
      ```
-   - Alternatively, launch the app and enter keys in the settings panel.
    - Set a **Safeword** (default is "help").
 4. Tap **"Hide Settings"**.
 

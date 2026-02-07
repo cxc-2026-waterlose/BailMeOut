@@ -7,7 +7,7 @@ class GeminiService {
     private isInitialized: boolean = false;
     private buffer: string = "";
     private intervalId: NodeJS.Timeout | null = null;
-    private readonly ANALYSIS_INTERVAL = 20000; // 20 seconds
+    private readonly ANALYSIS_INTERVAL = 10 * 1000; // 10 seconds
 
     initialize(apiKey: string) {
         this.genAI = new GoogleGenerativeAI(apiKey);
