@@ -85,20 +85,22 @@ class ElevenLabsService {
                     useStore.getState().setPartialTranscript('');
                     useStore.getState().addTranscript(data.text);
 
-                    // Trigger Gemini check only on committed (final) text
-                    geminiService.checkSafety(data.text);
+                    // Trigger local check and buffer for Gemini
+                    geminiService.processTranscript(data.text);
                 }
             });
 
             this.connection.on(RealtimeEvents.OPEN, () => {
                 console.log('Connected to ElevenLabs Scribe');
                 this.isConnected = true;
+                geminiService.startMonitoring();
             });
 
             this.connection.on(RealtimeEvents.CLOSE, () => {
                 console.log('ElevenLabs Scribe Closed');
                 this.isConnected = false;
                 this.connection = null;
+                geminiService.stopMonitoring();
                 const remainingPartial = useStore.getState().partialTranscript;
                 if (remainingPartial) {
                     useStore.getState().addTranscript(remainingPartial);

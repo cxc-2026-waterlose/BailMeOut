@@ -63,6 +63,16 @@ export default function App() {
               placeholderTextColor="#666"
             />
 
+            <Text style={styles.label}>Trigger Context</Text>
+            <TextInput
+              style={[styles.input, { height: 80, textAlignVertical: 'top' }]}
+              value={useStore((state) => state.triggerContext)}
+              onChangeText={useStore((state) => state.setTriggerContext)}
+              placeholder="e.g. uncomfortable situation, harassment"
+              placeholderTextColor="#666"
+              multiline
+            />
+
             <TouchableOpacity onPress={() => setShowSettings(false)}>
               <Text style={styles.linkText}>Hide Settings</Text>
             </TouchableOpacity>

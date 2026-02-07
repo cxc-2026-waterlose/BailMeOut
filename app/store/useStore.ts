@@ -7,12 +7,14 @@ interface AppState {
     isSafe: boolean;
     safeword: string;
     isFakeCallActive: boolean;
+    triggerContext: string;
     setIsRecording: (isRecording: boolean) => void;
     addTranscript: (text: string) => void;
     setPartialTranscript: (text: string) => void;
     setSafetyStatus: (isSafe: boolean) => void;
     setSafeword: (word: string) => void;
     setFakeCallActive: (active: boolean) => void;
+    setTriggerContext: (context: string) => void;
 }
 
 export const useStore = create<AppState>((set) => ({
@@ -22,10 +24,12 @@ export const useStore = create<AppState>((set) => ({
     isSafe: true,
     safeword: 'help', // Default safeword
     isFakeCallActive: false,
+    triggerContext: 'verbal assault, threats, harassment, or dangerous situations',
     setIsRecording: (isRecording) => set({ isRecording }),
     addTranscript: (text) => set((state) => ({ transcript: [...state.transcript, text] })),
     setPartialTranscript: (text) => set({ partialTranscript: text }),
     setSafetyStatus: (isSafe) => set({ isSafe }),
     setSafeword: (word) => set({ safeword: word }),
     setFakeCallActive: (active) => set({ isFakeCallActive: active }),
+    setTriggerContext: (context) => set({ triggerContext: context }),
 }));
