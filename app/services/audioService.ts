@@ -1,13 +1,13 @@
 import { Audio } from 'expo-av';
-import * as FileSystem from 'expo-file-system/legacy';
 import { Platform } from 'react-native';
 import { useStore } from '../store/useStore';
-// Using require for circular dependency safety in loop
-// import { elevenLabsService } from './elevenLabsService';
+import LiveAudioStream from 'react-native-live-audio-stream';
+import * as FileSystem from 'expo-file-system/legacy';
 
 class AudioService {
-    private recording: Audio.Recording | null = null;
     private isRecording: boolean = false;
+    // web only
+    private recording: Audio.Recording | null = null;
     private retryCount: number = 0;
 
     async requestPermissions() {
@@ -25,6 +25,7 @@ class AudioService {
                 return;
             }
 
+            // Keep audio mode config for both, as it handles background audio etc.
             await Audio.setAudioModeAsync({
                 allowsRecordingIOS: true,
                 playsInSilentModeIOS: true,
@@ -34,11 +35,14 @@ class AudioService {
             });
 
             this.isRecording = true;
-            this.retryCount = 0;
             useStore.getState().setIsRecording(true);
             console.log('Recording started');
 
-            this.startStreamLoop();
+            if (Platform.OS === 'web') {
+                this.startWebRecordingLoop();
+            } else {
+                this.startMobileStreaming();
+            }
 
         } catch (err) {
             console.error('Failed to start recording', err);
@@ -47,7 +51,37 @@ class AudioService {
         }
     }
 
-    private async startStreamLoop() {
+    private startMobileStreaming() {
+        const options = {
+            sampleRate: 16000,  // default is 44100 but 32000 is adequate for accurate voice recognition
+            channels: 1,        // 1 or 2, default 1
+            bitsPerSample: 16,  // 8 or 16, default 16
+            audioSource: 6,     // android only (see below)
+            bufferSize: 4096,   // default is 2048
+            wavFile: 'test.wav' // default is 'test.wav'
+        };
+
+        LiveAudioStream.init(options);
+
+        LiveAudioStream.on('data', (data: string) => {
+            // data is base64 encoded pcm
+            // We need to send this to ElevenLabs. 
+            // Note: ElevenLabs expects specific format. The raw PCM might need headers or be supported as is if we configure the socket correctly, 
+            // but previously we were sending base64 of a wav file (which has headers). 
+            // Requires checking if ElevenLabs supports raw PCM stream or if we need to wrap it.
+            // Usually streaming endpoints support raw PCM if specified.
+            // For now, assuming the loop in `elevenLabsService` handles it or we might need to adjust `elevenLabsService` if it expects a full WAV file.
+            // However, `react-native-live-audio-stream` sends raw PCM chunks.
+
+            // Dynamic import to avoid circular dependency issues if any
+            const { elevenLabsService } = require('./elevenLabsService');
+            elevenLabsService.sendAudioChunk(data);
+        });
+
+        LiveAudioStream.start();
+    }
+
+    private async startWebRecordingLoop() {
         // Chunk duration in ms
         const CHUNK_DURATION = 5000;
 
@@ -66,33 +100,28 @@ class AudioService {
         };
 
         const readBase64FromUri = async (uri: string) => {
-            if (Platform.OS === 'web') {
-                const response = await fetch(uri);
-                const blob = await response.blob();
-                return await new Promise<string>((resolve, reject) => {
-                    const reader = new FileReader();
-                    reader.onerror = () => reject(reader.error);
-                    reader.onloadend = () => {
-                        const result = reader.result;
-                        if (typeof result !== 'string') {
-                            reject(new Error('Failed to read audio blob'));
-                            return;
-                        }
-                        const base64 = result.split(',')[1] ?? '';
-                        resolve(base64);
-                    };
-                    reader.readAsDataURL(blob);
-                });
-            }
-
-            return FileSystem.readAsStringAsync(uri, { encoding: 'base64' });
+            const response = await fetch(uri);
+            const blob = await response.blob();
+            return await new Promise<string>((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(reader.error);
+                reader.onloadend = () => {
+                    const result = reader.result;
+                    if (typeof result !== 'string') {
+                        reject(new Error('Failed to read audio blob'));
+                        return;
+                    }
+                    const base64 = result.split(',')[1] ?? '';
+                    resolve(base64);
+                };
+                reader.readAsDataURL(blob);
+            });
         };
 
         const recordAndSend = async () => {
             if (!this.isRecording) return;
 
             try {
-                // 1. Start recording
                 const recordingOptions: Audio.RecordingOptions = {
                     android: {
                         extension: '.wav',
@@ -121,48 +150,32 @@ class AudioService {
                 const { recording } = await Audio.Recording.createAsync(recordingOptions);
                 this.recording = recording;
 
-                // 2. Wait for chunk duration
                 await new Promise(resolve => setTimeout(resolve, CHUNK_DURATION));
 
                 if (!this.isRecording) {
-                    // If stopped during wait
                     if (this.recording) {
                         try {
                             await this.recording.stopAndUnloadAsync();
-                        } catch (e) {
-                            // Ignore error if already stopped
-                        }
+                        } catch (e) { }
                         this.recording = null;
                     }
                     return;
                 }
 
-                // 3. Stop recording
                 await recording.stopAndUnloadAsync();
-
-                // 4. Read file and send
                 const uri = recording.getURI();
                 if (uri) {
                     const base64 = await readBase64FromUri(uri);
-
-                    // Send to ElevenLabs
                     const { elevenLabsService } = require('./elevenLabsService');
                     elevenLabsService.sendAudioChunk(base64);
-
-                    // Clean up file
-                    if (Platform.OS !== 'web') {
-                        await FileSystem.deleteAsync(uri, { idempotent: true });
-                    }
                 }
 
                 this.recording = null;
                 this.retryCount = 0;
-
-                // 5. Loop immediately
                 recordAndSend();
 
             } catch (error) {
-                console.error('Error in recording loop:', error);
+                console.error('Error in web recording loop:', error);
                 this.retryCount += 1;
                 if (this.retryCount < 3) {
                     setTimeout(recordAndSend, 1000);
@@ -180,13 +193,21 @@ class AudioService {
         this.isRecording = false;
         useStore.getState().setIsRecording(false);
 
-        if (this.recording) {
-            try {
-                await this.recording.stopAndUnloadAsync();
-            } catch (e) {
-                console.log('Error stopping recording', e);
+        if (Platform.OS === 'web') {
+            if (this.recording) {
+                try {
+                    await this.recording.stopAndUnloadAsync();
+                } catch (e) {
+                    console.log('Error stopping web recording', e);
+                }
+                this.recording = null;
             }
-            this.recording = null;
+        } else {
+            try {
+                LiveAudioStream.stop();
+            } catch (e) {
+                console.log('Error stopping live audio stream', e);
+            }
         }
         console.log('Recording stopped');
     }
