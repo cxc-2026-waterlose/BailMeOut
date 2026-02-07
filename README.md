@@ -48,10 +48,16 @@ You need API keys for the following services:
 ### Configuration
 
 1. Open the app on your device (Simulator or Physical Device).
-2. Tap **"Show Settings"** on the main dashboard.
-3. Enter your **ElevenLabs API Key** and **Gemini API Key**.
-4. Set your preferred **Safeword** (e.g., "Pineapple", "Help").
-5. Tap **"Hide Settings"**.
+2. Tap **"Show Settings"**.
+3. **Configure Keys and Safeword**
+   - Create a `.env` file in the root directory:
+     ```bash
+     EXPO_PUBLIC_ELEVENLABS_API_KEY=your_key
+     EXPO_PUBLIC_GEMINI_API_KEY=your_key
+     ```
+   - Alternatively, launch the app and enter keys in the settings panel.
+   - Set a **Safeword** (default is "help").
+4. Tap **"Hide Settings"**.
 
 ## 📱 Usage
 
@@ -65,7 +71,3 @@ You need API keys for the following services:
 ## ⚠️ Privacy & Safety Note
 
 This application records audio and sends it to third-party APIs (ElevenLabs, Google) for processing. Ensure you comply with local laws regarding audio recording and consent. This app is a proof-of-concept for safety demonstration purposes.
-
-## 📄 License
-
-MIT

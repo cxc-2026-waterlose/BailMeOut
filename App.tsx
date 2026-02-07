@@ -9,8 +9,8 @@ import { FakeCallScreen } from './app/components/FakeCallScreen';
 
 export default function App() {
   const { isRecording, transcript, isFakeCallActive, setSafeword, safeword } = useStore();
-  const [elevenLabsKey, setElevenLabsKey] = useState('');
-  const [geminiKey, setGeminiKey] = useState('');
+  const [elevenLabsKey, setElevenLabsKey] = useState(process.env.EXPO_PUBLIC_ELEVENLABS_API_KEY || '');
+  const [geminiKey, setGeminiKey] = useState(process.env.EXPO_PUBLIC_GEMINI_API_KEY || '');
   const [showSettings, setShowSettings] = useState(true);
 
   const toggleRecording = async () => {
