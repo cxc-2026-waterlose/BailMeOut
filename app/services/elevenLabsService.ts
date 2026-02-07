@@ -1,76 +1,117 @@
 import { useStore } from '../store/useStore';
 import { geminiService } from './geminiService';
+import { Scribe, AudioFormat, RealtimeEvents } from '@elevenlabs/client';
 
 class ElevenLabsService {
-    private ws: WebSocket | null = null;
+    private connection: any = null;
     private isConnected: boolean = false;
     private apiKey: string | null = null;
+    private modelId: string = 'scribe_v2_realtime';
 
     setApiKey(key: string) {
         this.apiKey = key;
     }
 
-    connect() {
+    private async getSignedToken(): Promise<string | null> {
+        if (!this.apiKey) return null;
+        try {
+            const response = await fetch(
+                "https://api.elevenlabs.io/v1/single-use-token/realtime_scribe",
+                {
+                    method: "POST",
+                    headers: {
+                        "xi-api-key": this.apiKey,
+                    },
+                }
+            );
+
+            if (!response.ok) {
+                console.error('Failed to get token', response.statusText);
+                return null;
+            }
+
+            const data = await response.json();
+            return data.token;
+        } catch (e) {
+            console.error('Error fetching token', e);
+            return null;
+        }
+    }
+
+    async connect() {
         if (this.isConnected || !this.apiKey) return;
 
-        // TODO: Verify exact endpoint for ElevenLabs Realtime STT (Scribe)
-        // Assuming a standard structure based on their other APIs
-        const url = `wss://api.elevenlabs.io/v1/speech-to-text?api_key=${this.apiKey}`;
+        try {
+            const token = await this.getSignedToken();
+            if (!token) {
+                console.error('Could not get authentication token');
+                return;
+            }
 
-        this.ws = new WebSocket(url);
+            this.connection = await Scribe.connect({
+                token: token,
+                modelId: this.modelId,
+                audioFormat: AudioFormat.PCM_16000,
+                sampleRate: 16000,
+            });
 
-        this.ws.onopen = () => {
-            console.log('Connected to ElevenLabs STT');
-            this.isConnected = true;
-        };
-
-        this.ws.onmessage = (event) => {
-            try {
-                const data = JSON.parse(event.data as string);
-                // Assuming data structure: { text: "transcription", is_final: boolean }
-                // Adjust based on actual API response
+            this.connection.on(RealtimeEvents.PARTIAL_TRANSCRIPT, (data: any) => {
                 if (data.text) {
-                    console.log('Transcript:', data.text);
+                    // console.log('Partial:', data.text);
+                    // Optional: Update UI with partial results if supported
+                }
+            });
+
+            this.connection.on(RealtimeEvents.COMMITTED_TRANSCRIPT, (data: any) => {
+                if (data.text) {
+                    console.log('Committed:', data.text);
                     useStore.getState().addTranscript(data.text);
 
-                    // Trigger Gemini check
+                    // Trigger Gemini check only on committed (final) text
                     geminiService.checkSafety(data.text);
                 }
-            } catch (e) {
-                console.error('Error parsing message', e);
-            }
-        };
+            });
 
-        this.ws.onerror = (e) => {
-            console.error('ElevenLabs WS Error', e);
-        };
+            this.connection.on(RealtimeEvents.OPEN, () => {
+                console.log('Connected to ElevenLabs Scribe');
+                this.isConnected = true;
+            });
 
-        this.ws.onclose = () => {
-            console.log('ElevenLabs WS Closed');
-            this.isConnected = false;
-            this.ws = null;
-        };
+            this.connection.on(RealtimeEvents.CLOSE, () => {
+                console.log('ElevenLabs Scribe Closed');
+                this.isConnected = false;
+                this.connection = null;
+            });
+
+            this.connection.on(RealtimeEvents.ERROR, (error: any) => {
+                console.error('ElevenLabs Scribe Error', error);
+            });
+
+        } catch (e) {
+            console.error('Failed to connect to Scribe', e);
+        }
     }
 
     sendAudioChunk(base64Audio: string) {
-        if (!this.isConnected || !this.ws) return;
+        if (!this.isConnected || !this.connection) return;
 
-        // Send audio chunk
-        // Check API docs for specific message format (JSON vs Binary)
-        // Often it's a JSON with "audio_data"
-        this.ws.send(JSON.stringify({
-            audio_data: base64Audio,
-            // sample_rate? encoding?
-        }));
+        try {
+            this.connection.send({
+                audioBase64: base64Audio
+            });
+        } catch (e) {
+            console.error('Error sending audio chunk', e);
+        }
     }
 
     disconnect() {
-        if (this.ws) {
-            this.ws.close();
-            this.ws = null;
+        if (this.connection) {
+            this.connection.close();
+            this.connection = null;
             this.isConnected = false;
         }
     }
 }
 
 export const elevenLabsService = new ElevenLabsService();
+
