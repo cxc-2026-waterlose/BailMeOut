@@ -42,7 +42,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
 
       {isFakeCallActive && <FakeCallScreen />}
 
@@ -72,7 +72,7 @@ export default function App() {
               value={safeword}
               onChangeText={setSafeword}
               placeholder="e.g. Help"
-              placeholderTextColor="#666"
+              placeholderTextColor="#8E8E93"
             />
 
             <Text style={styles.label}>Trigger Context</Text>
@@ -81,7 +81,7 @@ export default function App() {
               value={triggerContext}
               onChangeText={setTriggerContext}
               placeholder="e.g. uncomfortable situation, harassment"
-              placeholderTextColor="#666"
+              placeholderTextColor="#8E8E93"
               multiline
             />
 
@@ -129,7 +129,7 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#121212',
+    backgroundColor: '#F0EAD6', // Mellow Rice/Eggshell background
   },
   content: {
     flex: 1,
@@ -138,11 +138,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: 'white',
+    color: '#1C1C1E', // Dark text
   },
   subtitle: {
     fontSize: 16,
-    color: '#888',
+    color: '#48484A', // Secondary dark text
   },
   headerContainer: {
     flexDirection: 'row',
@@ -159,6 +159,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 30,
+    marginLeft: 15,
   },
   indicator: {
     width: 12,
@@ -167,35 +168,35 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   statusText: {
-    color: 'white',
+    color: '#1C1C1E',
     fontSize: 18,
   },
   settingsContainer: {
-    backgroundColor: '#1e1e1e',
+    backgroundColor: '#E6DFCC', // Darker mellow cream
     padding: 15,
     borderRadius: 10,
     marginBottom: 20,
   },
   hiddenSettingsContainer: {
-    backgroundColor: '#1e1e1e',
+    backgroundColor: '#E6DFCC',
     padding: 5,
     borderRadius: 10,
     marginBottom: 20,
   },
   label: {
-    color: '#aaa',
+    color: '#48484A',
     marginBottom: 5,
     marginTop: 5,
   },
   input: {
-    backgroundColor: '#333',
-    color: 'white',
+    backgroundColor: '#DCD5C0', // Even darker cream for inputs
+    color: '#1C1C1E',
     padding: 10,
     borderRadius: 5,
     marginBottom: 10,
   },
   linkText: {
-    color: '#aaa',
+    color: '#007AFF', // Blue for links/actions
     marginTop: 5,
     marginBottom: 5,
     textAlign: 'center',
@@ -207,7 +208,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   mainButtonText: {
-    color: 'white',
+    color: 'white', // White text on colored button
     fontSize: 20,
     fontWeight: 'bold',
   },
@@ -217,31 +218,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: '#444',
+    borderColor: '#A19D90', // Mellow border
   },
   clearButtonText: {
-    color: '#bbb',
+    color: '#48484A',
     fontSize: 16,
     fontWeight: '600',
   },
   sectionHeader: {
-    color: 'white',
+    color: '#1C1C1E',
     fontSize: 18,
     marginBottom: 10,
     fontWeight: 'bold',
   },
   transcriptContainer: {
     flex: 1,
-    backgroundColor: '#1e1e1e',
+    backgroundColor: '#E6DFCC',
     borderRadius: 10,
     padding: 10,
   },
   transcriptText: {
-    color: '#eee',
+    color: '#1C1C1E',
     marginBottom: 5,
   },
   partialTranscriptText: {
-    color: '#9ecbff',
+    color: '#007AFF',
     marginBottom: 8,
     fontStyle: 'italic',
   },
