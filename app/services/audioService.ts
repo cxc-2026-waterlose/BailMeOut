@@ -46,16 +46,39 @@ class AudioService {
 
     private async startStreamLoop() {
         // Chunk duration in ms
-        const CHUNK_DURATION = 2000;
+        const CHUNK_DURATION = 5000;
 
         const recordAndSend = async () => {
             if (!this.isRecording) return;
 
             try {
                 // 1. Start recording
-                const { recording } = await Audio.Recording.createAsync(
-                    Audio.RecordingOptionsPresets.HIGH_QUALITY
-                );
+                const recordingOptions: Audio.RecordingOptions = {
+                    android: {
+                        extension: '.wav',
+                        outputFormat: Audio.AndroidOutputFormat.DEFAULT,
+                        audioEncoder: Audio.AndroidAudioEncoder.AAC,
+                        sampleRate: 16000,
+                        numberOfChannels: 1,
+                        bitRate: 128000,
+                    },
+                    ios: {
+                        extension: '.wav',
+                        audioQuality: Audio.IOSAudioQuality.HIGH,
+                        sampleRate: 16000,
+                        numberOfChannels: 1,
+                        bitRate: 128000,
+                        linearPCMBitDepth: 16,
+                        linearPCMIsBigEndian: false,
+                        linearPCMIsFloat: false,
+                    },
+                    web: {
+                        mimeType: 'audio/wav',
+                        bitsPerSecond: 128000,
+                    },
+                };
+
+                const { recording } = await Audio.Recording.createAsync(recordingOptions);
                 this.recording = recording;
 
                 // 2. Wait for chunk duration

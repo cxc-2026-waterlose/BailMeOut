@@ -9,7 +9,9 @@
     "web": "expo start --web"
   },
   "dependencies": {
+    "@elevenlabs/client": "^0.14.0",
     "@google/generative-ai": "^0.24.1",
+    "elevenlabs": "^1.59.0",
     "expo": "~54.0.33",
     "expo-av": "~16.0.8",
     "expo-dev-client": "~6.0.20",
