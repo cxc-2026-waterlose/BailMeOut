@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { useStore } from '../store/useStore';
 import { geminiService } from './geminiService';
 import { Scribe, AudioFormat, RealtimeEvents } from '@elevenlabs/client';
@@ -7,6 +8,7 @@ class ElevenLabsService {
     private isConnected: boolean = false;
     private apiKey: string | null = null;
     private modelId: string = 'scribe_v2_realtime';
+    private usesBrowserMic: boolean = false;
 
     setApiKey(key: string) {
         this.apiKey = key;
@@ -48,16 +50,31 @@ class ElevenLabsService {
                 return;
             }
 
-            this.connection = await Scribe.connect({
-                token: token,
-                modelId: this.modelId,
-                audioFormat: AudioFormat.PCM_16000,
-                sampleRate: 16000,
-            });
+            if (Platform.OS === 'web') {
+                this.usesBrowserMic = true;
+                this.connection = await Scribe.connect({
+                    token: token,
+                    modelId: this.modelId,
+                    microphone: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true,
+                        channelCount: 1,
+                    },
+                });
+            } else {
+                this.usesBrowserMic = false;
+                this.connection = await Scribe.connect({
+                    token: token,
+                    modelId: this.modelId,
+                    audioFormat: AudioFormat.PCM_16000,
+                    sampleRate: 16000,
+                });
+            }
 
             this.connection.on(RealtimeEvents.PARTIAL_TRANSCRIPT, (data: any) => {
                 if (data.text) {
-                    // console.log('Partial:', data.text);
+                    console.log('Partial:', data.text);
                     // Optional: Update UI with partial results if supported
                 }
             });
@@ -94,6 +111,7 @@ class ElevenLabsService {
 
     sendAudioChunk(base64Audio: string) {
         if (!this.isConnected || !this.connection) return;
+        if (this.usesBrowserMic) return;
 
         try {
             this.connection.send({
@@ -109,6 +127,7 @@ class ElevenLabsService {
             this.connection.close();
             this.connection = null;
             this.isConnected = false;
+            this.usesBrowserMic = false;
         }
     }
 }
