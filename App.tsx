@@ -9,7 +9,13 @@ import { FakeCallScreen } from './app/components/FakeCallScreen';
 import { ELEVEN_LABS_API_KEY, GEMINI_API_KEY } from '@env';
 
 export default function App() {
-  const { isRecording, transcript, isFakeCallActive, setSafeword, safeword } = useStore();
+  const isRecording = useStore((state) => state.isRecording);
+  const transcript = useStore((state) => state.transcript);
+  const partialTranscript = useStore((state) => state.partialTranscript);
+  const isFakeCallActive = useStore((state) => state.isFakeCallActive);
+  const setSafeword = useStore((state) => state.setSafeword);
+  const setPartialTranscript = useStore((state) => state.setPartialTranscript);
+  const safeword = useStore((state) => state.safeword);
   const [showSettings, setShowSettings] = useState(true);
 
   const toggleRecording = async () => {
@@ -74,8 +80,18 @@ export default function App() {
           <Text style={styles.mainButtonText}>{isRecording ? 'Stop Monitoring' : 'Start Monitoring'}</Text>
         </TouchableOpacity>
 
+        <TouchableOpacity
+          style={styles.clearButton}
+          onPress={() => setPartialTranscript('')}
+        >
+          <Text style={styles.clearButtonText}>Clear Transcript</Text>
+        </TouchableOpacity>
+
         <Text style={styles.sectionHeader}>Live Transcript</Text>
         <ScrollView style={styles.transcriptContainer}>
+          {partialTranscript ? (
+            <Text style={styles.partialTranscriptText}>{partialTranscript}</Text>
+          ) : null}
           {transcript.map((t, i) => (
             <Text key={i} style={styles.transcriptText}>{t}</Text>
           ))}
@@ -154,6 +170,19 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: 'bold',
   },
+  clearButton: {
+    paddingVertical: 12,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: '#444',
+  },
+  clearButtonText: {
+    color: '#bbb',
+    fontSize: 16,
+    fontWeight: '600',
+  },
   sectionHeader: {
     color: 'white',
     fontSize: 18,
@@ -169,5 +198,10 @@ const styles = StyleSheet.create({
   transcriptText: {
     color: '#eee',
     marginBottom: 5,
-  }
+  },
+  partialTranscriptText: {
+    color: '#9ecbff',
+    marginBottom: 8,
+    fontStyle: 'italic',
+  },
 });

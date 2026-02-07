@@ -75,13 +75,14 @@ class ElevenLabsService {
             this.connection.on(RealtimeEvents.PARTIAL_TRANSCRIPT, (data: any) => {
                 if (data.text) {
                     console.log('Partial:', data.text);
-                    // Optional: Update UI with partial results if supported
+                    useStore.getState().setPartialTranscript(data.text);
                 }
             });
 
             this.connection.on(RealtimeEvents.COMMITTED_TRANSCRIPT, (data: any) => {
                 if (data.text) {
                     console.log('Committed:', data.text);
+                    useStore.getState().setPartialTranscript('');
                     useStore.getState().addTranscript(data.text);
 
                     // Trigger Gemini check only on committed (final) text
@@ -98,6 +99,11 @@ class ElevenLabsService {
                 console.log('ElevenLabs Scribe Closed');
                 this.isConnected = false;
                 this.connection = null;
+                const remainingPartial = useStore.getState().partialTranscript;
+                if (remainingPartial) {
+                    useStore.getState().addTranscript(remainingPartial);
+                }
+                useStore.getState().setPartialTranscript('');
             });
 
             this.connection.on(RealtimeEvents.ERROR, (error: any) => {
@@ -128,6 +134,11 @@ class ElevenLabsService {
             this.connection = null;
             this.isConnected = false;
             this.usesBrowserMic = false;
+            const remainingPartial = useStore.getState().partialTranscript;
+            if (remainingPartial) {
+                useStore.getState().addTranscript(remainingPartial);
+            }
+            useStore.getState().setPartialTranscript('');
         }
     }
 }

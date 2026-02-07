@@ -3,11 +3,13 @@ import { create } from 'zustand';
 interface AppState {
     isRecording: boolean;
     transcript: string[];
+    partialTranscript: string;
     isSafe: boolean;
     safeword: string;
     isFakeCallActive: boolean;
     setIsRecording: (isRecording: boolean) => void;
     addTranscript: (text: string) => void;
+    setPartialTranscript: (text: string) => void;
     setSafetyStatus: (isSafe: boolean) => void;
     setSafeword: (word: string) => void;
     setFakeCallActive: (active: boolean) => void;
@@ -16,11 +18,13 @@ interface AppState {
 export const useStore = create<AppState>((set) => ({
     isRecording: false,
     transcript: [],
+    partialTranscript: '',
     isSafe: true,
     safeword: 'help', // Default safeword
     isFakeCallActive: false,
     setIsRecording: (isRecording) => set({ isRecording }),
     addTranscript: (text) => set((state) => ({ transcript: [...state.transcript, text] })),
+    setPartialTranscript: (text) => set({ partialTranscript: text }),
     setSafetyStatus: (isSafe) => set({ isSafe }),
     setSafeword: (word) => set({ safeword: word }),
     setFakeCallActive: (active) => set({ isFakeCallActive: active }),
