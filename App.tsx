@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TextInput, Button, ScrollView, SafeAreaView, TouchableOpacity, Alert } from 'react-native';
+import { StyleSheet, Text, View, TextInput, Button, ScrollView, SafeAreaView, TouchableOpacity, Alert, Image } from 'react-native';
 import { useStore } from './app/store/useStore';
 import { audioService } from './app/services/audioService';
 import { elevenLabsService } from './app/services/elevenLabsService';
@@ -47,8 +47,17 @@ export default function App() {
       {isFakeCallActive && <FakeCallScreen />}
 
       <View style={styles.content}>
-        <Text style={styles.title}>BailMeOut</Text>
-        <Text style={styles.subtitle}>Safety Companion</Text>
+        <View style={styles.headerContainer}>
+          <Image
+            source={require('./assets/logo_phone.png')}
+            style={styles.logo}
+            resizeMode="contain"
+          />
+          <View>
+            <Text style={styles.title}>BailMeOut</Text>
+            <Text style={styles.subtitle}>Safety Companion</Text>
+          </View>
+        </View>
 
         <View style={styles.statusContainer}>
           <View style={[styles.indicator, { backgroundColor: isRecording ? '#ff3b30' : '#34c759' }]} />
@@ -130,12 +139,21 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontWeight: 'bold',
     color: 'white',
-    marginTop: 10,
   },
   subtitle: {
     fontSize: 16,
     color: '#888',
+  },
+  headerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginBottom: 20,
+    marginTop: 10,
+  },
+  logo: {
+    width: 50,
+    height: 50,
+    marginRight: 0,
   },
   statusContainer: {
     flexDirection: 'row',
