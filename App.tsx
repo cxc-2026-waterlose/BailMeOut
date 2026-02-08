@@ -66,12 +66,12 @@ export default function App() {
 
         {showSettings ? (
           <View style={styles.settingsContainer}>
-            <Text style={styles.label}>Safeword</Text>
+            <Text style={styles.label}>Trigger word</Text>
             <TextInput
               style={styles.input}
               value={safeword}
               onChangeText={setSafeword}
-              placeholder="e.g. Help"
+              placeholder="e.g. Golden Retriever"
               placeholderTextColor="#666"
             />
 
@@ -80,7 +80,7 @@ export default function App() {
               style={[styles.input, { height: 80, textAlignVertical: 'top' }]}
               value={triggerContext}
               onChangeText={setTriggerContext}
-              placeholder="e.g. uncomfortable situation, harassment"
+              placeholder="e.g. Harassment, verbal abuse, or any uncomfortable situation"
               placeholderTextColor="#666"
               multiline
             />

@@ -23,9 +23,9 @@ export const useStore = create<AppState>((set) => ({
     transcript: [],
     partialTranscript: '',
     isSafe: true,
-    safeword: 'help', // Default safeword
+    safeword: 'Golden Retriever', // Default safeword
     isFakeCallActive: false,
-    triggerContext: 'verbal assault, threats, harassment, or dangerous situations',
+    triggerContext: 'Dogs',
     setIsRecording: (isRecording) => set({ isRecording }),
     addTranscript: (text) => set((state) => ({ transcript: [...state.transcript, text] })),
     clearTranscript: () => set({ transcript: [] }),

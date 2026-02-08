@@ -9,6 +9,7 @@ class GeminiService {
     private currentPartial: string = "";
     private intervalId: NodeJS.Timeout | null = null;
     private readonly ANALYSIS_INTERVAL = 10 * 1000; // 10 seconds
+    private isMonitoring: boolean = false;
 
     initialize(apiKey: string) {
         this.genAI = new GoogleGenerativeAI(apiKey);
@@ -18,6 +19,7 @@ class GeminiService {
 
     startMonitoring() {
         if (this.intervalId) return;
+        this.isMonitoring = true;
         this.buffer = "";
         this.currentPartial = "";
         this.intervalId = setInterval(() => {
@@ -27,6 +29,7 @@ class GeminiService {
     }
 
     stopMonitoring() {
+        this.isMonitoring = false;
         if (this.intervalId) {
             clearInterval(this.intervalId);
             this.intervalId = null;
@@ -73,13 +76,6 @@ class GeminiService {
         }
 
         // We only clear the committed buffer, not the partial (unless it became committed)
-        // Actually, if we analyze it, we might want to carry over the partial?
-        // But wait, if we clear buffer, we lose history. 
-        // The requirement is "buffer... every 20s" (or 10s here).
-        // If we clear buffer, we lose context for next partial.
-        // Let's keep logic simple: Clear buffer after analysis to avoid infinite growth/re-analysis of same old text.
-        // But keep currentPartial as is (it will be replaced by next partial update).
-
         this.buffer = "";
 
         // 2. Gemini Context Analysis
@@ -96,6 +92,12 @@ class GeminiService {
             const result = await this.model.generateContent(prompt);
             const response = await result.response;
             const textResponse = response.text();
+
+            // Check if monitoring was stopped while we were waiting for Gemini
+            if (!this.isMonitoring) {
+                console.log('Monitoring stopped, ignoring Gemini result');
+                return;
+            }
 
             console.log('Response:', textResponse);
 
