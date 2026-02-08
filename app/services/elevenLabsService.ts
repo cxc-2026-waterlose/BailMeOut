@@ -55,6 +55,7 @@ class ElevenLabsService {
                 this.connection = await Scribe.connect({
                     token: token,
                     modelId: this.modelId,
+                    languageCode: 'eng',
                     microphone: {
                         echoCancellation: true,
                         noiseSuppression: true,
@@ -69,6 +70,7 @@ class ElevenLabsService {
                     modelId: this.modelId,
                     audioFormat: AudioFormat.PCM_16000,
                     sampleRate: 16000,
+                    languageCode: 'eng',
                 });
             }
 
