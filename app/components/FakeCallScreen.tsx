@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
 import { Audio } from 'expo-av';
 import { useStore } from '../store/useStore';
+import { audioService } from '../services/audioService';
+import { elevenLabsService } from '../services/elevenLabsService';
 
 const { width } = Dimensions.get('window');
 
 export const FakeCallScreen = () => {
-    const { setFakeCallActive } = useStore();
+    const { setFakeCallActive, setIsRecording } = useStore();
     const [callStatus, setCallStatus] = useState<'incoming' | 'connected'>('incoming');
 
     useEffect(() => {
@@ -40,9 +42,14 @@ export const FakeCallScreen = () => {
         setCallStatus('connected');
     };
 
-    const handleDecline = () => {
+    const handleDecline = async () => {
         setFakeCallActive(false);
         setCallStatus('incoming');
+
+        // Stop monitoring
+        await audioService.stopRecording();
+        elevenLabsService.disconnect();
+        setIsRecording(false);
     };
 
     if (callStatus === 'connected') {
