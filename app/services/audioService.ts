@@ -83,7 +83,7 @@ class AudioService {
 
     private async startWebRecordingLoop() {
         // Chunk duration in ms
-        const CHUNK_DURATION = 5000;
+        const CHUNK_DURATION = 250;
 
         const getWebMimeType = () => {
             const mediaRecorder = (globalThis as { MediaRecorder?: any }).MediaRecorder;
