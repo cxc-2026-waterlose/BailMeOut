@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
+import { Audio } from 'expo-av';
 import { useStore } from '../store/useStore';
 
 const { width } = Dimensions.get('window');
@@ -7,6 +8,33 @@ const { width } = Dimensions.get('window');
 export const FakeCallScreen = () => {
     const { setFakeCallActive } = useStore();
     const [callStatus, setCallStatus] = useState<'incoming' | 'connected'>('incoming');
+
+    useEffect(() => {
+        let soundObject: Audio.Sound | null = null;
+
+        async function playSound() {
+            try {
+                const { sound } = await Audio.Sound.createAsync(
+                    require('../../assets/cellphone_vibrate.mp3'),
+                    { shouldPlay: true, isLooping: true }
+                );
+                soundObject = sound;
+            } catch (error) {
+                console.error('Error playing sound', error);
+            }
+        }
+
+        if (callStatus === 'incoming') {
+            playSound();
+        }
+
+        return () => {
+            if (soundObject) {
+                soundObject.stopAsync();
+                soundObject.unloadAsync();
+            }
+        };
+    }, [callStatus]);
 
     const handleAccept = () => {
         setCallStatus('connected');
