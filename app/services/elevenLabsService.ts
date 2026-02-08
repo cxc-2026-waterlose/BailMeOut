@@ -78,6 +78,7 @@ class ElevenLabsService {
                 if (data.text) {
                     console.log('Partial:', data.text);
                     useStore.getState().setPartialTranscript(data.text);
+                    geminiService.processTranscript(data.text, true);
                 }
             });
 
@@ -88,7 +89,7 @@ class ElevenLabsService {
                     useStore.getState().addTranscript(data.text);
 
                     // Trigger local check and buffer for Gemini
-                    geminiService.processTranscript(data.text);
+                    geminiService.processTranscript(data.text, false);
                 }
             });
 

@@ -6,6 +6,7 @@ class GeminiService {
     private model: any = null;
     private isInitialized: boolean = false;
     private buffer: string = "";
+    private currentPartial: string = "";
     private intervalId: NodeJS.Timeout | null = null;
     private readonly ANALYSIS_INTERVAL = 10 * 1000; // 10 seconds
 
@@ -18,6 +19,7 @@ class GeminiService {
     startMonitoring() {
         if (this.intervalId) return;
         this.buffer = "";
+        this.currentPartial = "";
         this.intervalId = setInterval(() => {
             this.analyzeBufferedText();
         }, this.ANALYSIS_INTERVAL);
@@ -29,11 +31,12 @@ class GeminiService {
             clearInterval(this.intervalId);
             this.intervalId = null;
         }
-        this.buffer = ""; // Optionally clear or do one last check? User said "only sends... every 20s", implies stopping stops it.
+        this.buffer = "";
+        this.currentPartial = "";
         console.log('Gemini monitoring stopped');
     }
 
-    async processTranscript(text: string) {
+    async processTranscript(text: string, isPartial: boolean = false) {
         if (!this.isInitialized) return;
 
         const { safeword, setFakeCallActive, isFakeCallActive } = useStore.getState();
@@ -45,43 +48,62 @@ class GeminiService {
             return;
         }
 
-        // Add to buffer for Gemini analysis
-        this.buffer += text + " ";
+        if (isPartial) {
+            this.currentPartial = text;
+        } else {
+            // Committed text
+            this.buffer += text + " ";
+            this.currentPartial = ""; // Clear partial as it is now committed
+        }
     }
 
     private async analyzeBufferedText() {
-        if (!this.isInitialized || !this.model || !this.buffer.trim()) return;
+        // Combine committed buffer and current partial
+        const textToAnalyze = (this.buffer + " " + this.currentPartial).trim();
+
+        if (!this.isInitialized || !this.model || !textToAnalyze) return;
 
         const { isFakeCallActive, setFakeCallActive, triggerContext } = useStore.getState();
 
         // Don't check if already active
         if (isFakeCallActive) {
-            this.buffer = ""; // Clear buffer to avoid backlog
+            this.buffer = "";
+            this.currentPartial = "";
             return;
         }
 
-        const textToAnalyze = this.buffer;
-        this.buffer = ""; // Clear buffer immediately so new text goes into next batch
+        // We only clear the committed buffer, not the partial (unless it became committed)
+        // Actually, if we analyze it, we might want to carry over the partial?
+        // But wait, if we clear buffer, we lose history. 
+        // The requirement is "buffer... every 20s" (or 10s here).
+        // If we clear buffer, we lose context for next partial.
+        // Let's keep logic simple: Clear buffer after analysis to avoid infinite growth/re-analysis of same old text.
+        // But keep currentPartial as is (it will be replaced by next partial update).
+
+        this.buffer = "";
 
         // 2. Gemini Context Analysis
         try {
             console.log('Running Gemini Analysis on buffered text...');
             const prompt = `
-        Analyze the following text to see if it matches the following context: "${triggerContext}".
-        Respond with ONLY a JSON object: { "unsafe": boolean, "reason": "short explanation" }.
+        Analyze the following text to see if it contains the following context: "${triggerContext}".
+        Respond with ONLY a JSON object: { "hasContext": boolean, "reason": "short explanation" }.
         
         Text: "${textToAnalyze}"
       `;
+            console.log('Prompt:', prompt);
 
             const result = await this.model.generateContent(prompt);
             const response = await result.response;
             const textResponse = response.text();
 
+            console.log('Response:', textResponse);
+
             // Clean up markdown code blocks if present
             const cleanJson = textResponse.replace(/^```json\n|\n```$/g, '');
             const analysis = JSON.parse(cleanJson);
 
-            if (analysis.unsafe) {
+            if (analysis.hasContext) {
                 console.log('Context detected:', analysis.reason);
                 setFakeCallActive(true);
             }
