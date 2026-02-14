@@ -29,6 +29,8 @@ You need API keys for the following services:
 
 ### Build & Run
 
+#### Initial Setup
+
 1. Clone the repository:
    ```bash
    git clone https://github.com/yourusername/BailMeOut.git
@@ -40,22 +42,67 @@ You need API keys for the following services:
    npm install
    ```
 
-3. Run the app:
-   ```bash
-   npx expo start
-   ```
-
-### Configuration
-
-1. Open the app on your device (Simulator or Physical Device).
-2. Tap **"Show Settings"**.
-3. **Configure Keys and Trigger Word**
+3. **Configure Environment Variables** (Optional):
    - Create a `.env` file in the root directory:
      ```bash
      ELEVEN_LABS_API_KEY=your_key
      GEMINI_API_KEY=your_key
      ```
-   - Set a **Trigger Word**.
+   - Alternatively, you can configure these keys directly in the app's Settings screen after installation.
+
+#### Development Mode
+
+Run the Expo development server:
+```bash
+npx expo start
+```
+
+Then scan the QR code with the Expo Go app (Android/iOS) or press:
+- `a` - open on Android emulator/device
+- `i` - open on iOS simulator
+- `w` - open in web browser
+
+#### Building for Android
+
+1. **Development Build**:
+   ```bash
+   npx expo run:android
+   ```
+   This builds and runs the app on a connected Android device or emulator.
+
+2. **Production APK** (local build):
+   ```bash
+   eas build --platform android --profile preview --local
+   ```
+
+3. **Production Build** (EAS Build for Play Store):
+   ```bash
+   eas build --platform android --profile production
+   ```
+
+#### Building for iOS
+
+1. **Development Build**:
+   ```bash
+   npx expo run:ios
+   ```
+   This builds and runs the app on an iOS simulator or connected device (requires Xcode and macOS).
+
+2. **Production Build** (EAS Build for App Store):
+   ```bash
+   eas build --platform ios --profile production
+   ```
+
+**Note**: For iOS production builds, you'll need an Apple Developer account and proper provisioning profiles configured in EAS.
+
+#### Post-Installation Configuration
+
+1. Open the app on your device.
+2. Tap **"Show Settings"**.
+3. **Configure Keys and Trigger Word**:
+   - Enter your **ElevenLabs API Key**
+   - Enter your **Gemini API Key**
+   - Set a **Trigger Word**
 4. Tap **"Hide Settings"**.
 
 ## Usage
